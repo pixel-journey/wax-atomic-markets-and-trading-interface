@@ -3,7 +3,7 @@
 **Trust label:** `educational-reference`  
 **Catalog:** [wax-ecosystem-blueprint-catalog](https://github.com/pixel-journey/wax-ecosystem-blueprint-catalog)
 
-AtomicMarket listings are rows: a sale id, a seller, asset ids, a price string, a state. This repo filters fixture rows and, for one narrow case, writes the three actions a direct WAX buy is documented to use.
+AtomicMarket listings are rows: a sale id, a seller, asset ids, a price string, a state. This repo filters fixture rows and, for one narrow case, writes the three actions a direct WAX buy is documented to use. **Seller side:** unsigned `announcesale` / `cancelsale` — [docs/LISTING.md](docs/LISTING.md). Announce alone is not listed until an AtomicAssets offer exists.
 
 Unsent list queries are [docs/SALES-READS.md](docs/SALES-READS.md). A sales read with no seller, buyer, collection, or asset id is refused. `state=1` is listed. `state=3` is sold history and is not a buy button. `page` stops at **20**. `limit` stops at **100**. `asset_id` stays a decimal string. Nothing is sent.
 
@@ -48,6 +48,7 @@ Opened in [atomicassets/atomicmarket-contract v2.0.0](https://github.com/atomica
 | Piece | Role |
 | --- | --- |
 | `src/sales.ts` | `visibleSales`, `buyPreview`, fixtures |
+| `src/listingShape.ts` | Unsigned `announcesale` / `cancelsale` |
 | `src/salesReads.ts` | Unsent `/atomicmarket/v1/sales` filters |
 | `src/delphi.ts` | When median may be `"0"`; unsent delphioracle pairs read |
 | `src/sales.test.ts` | Order, string id, refusals |
