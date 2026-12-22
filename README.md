@@ -5,6 +5,8 @@
 
 AtomicMarket listings are rows: a sale id, a seller, asset ids, a price string, a state. This repo filters fixture rows and, for one narrow case, writes the three actions a direct WAX buy is documented to use.
 
+Unsent list queries are [docs/SALES-READS.md](docs/SALES-READS.md). A sales read with no seller, buyer, collection, or asset id is refused. `state=1` is listed. `state=3` is sold history and is not a buy button. `page` stops at **20**. `limit` stops at **100**. `asset_id` stays a decimal string. Nothing is sent.
+
 Those actions are not broadcast. Sale ids stay strings. `9007199254740993` is larger than a safe JavaScript integer and is still the same text in `purchasesale`.
 
 ## What the preview will build
@@ -25,6 +27,7 @@ Only when the row is `listed`, the buyer is a different Antelope-shaped name, ev
 - A price that is not 8-decimal WAX. A USD fixture is there so the refusal is visible. Delphi pairs are not guessed.
 - Names that are not Antelope account shaped.
 - A sale id or asset id run through `Number`.
+- A sales HTTP query with no seller, buyer, collection, or asset id.
 
 ## AtomicMarket v2 (2026-08-03)
 
@@ -42,6 +45,7 @@ Opened in [atomicassets/atomicmarket-contract v2.0.0](https://github.com/atomica
 | Piece | Role |
 | --- | --- |
 | `src/sales.ts` | `visibleSales`, `buyPreview`, fixtures |
+| `src/salesReads.ts` | Unsent `/atomicmarket/v1/sales` filters |
 | `src/sales.test.ts` | Order, string id, refusals |
 | `src/Demo.tsx` | Filter plus the unsigned action list |
 
