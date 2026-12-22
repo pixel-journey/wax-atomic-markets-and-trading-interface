@@ -7,6 +7,8 @@ AtomicMarket listings are rows: a sale id, a seller, asset ids, a price string, 
 
 Unsent list queries are [docs/SALES-READS.md](docs/SALES-READS.md). A sales read with no seller, buyer, collection, or asset id is refused. `state=1` is listed. `state=3` is sold history and is not a buy button. `page` stops at **20**. `limit` stops at **100**. `asset_id` stays a decimal string. Nothing is sent.
 
+`intended_delphi_median` is `"0"` only when listing and settlement symbols match. Cross-symbol needs a real median — [docs/DELPHI.md](docs/DELPHI.md). This lab does not invent one.
+
 Those actions are not broadcast. Sale ids stay strings. `9007199254740993` is larger than a safe JavaScript integer and is still the same text in `purchasesale`.
 
 ## What the preview will build
@@ -28,6 +30,7 @@ Only when the row is `listed`, the buyer is a different Antelope-shaped name, ev
 - Names that are not Antelope account shaped.
 - A sale id or asset id run through `Number`.
 - A sales HTTP query with no seller, buyer, collection, or asset id.
+- Cross-symbol settlement with median `"0"` or a missing median.
 
 ## AtomicMarket v2 (2026-08-03)
 
@@ -46,6 +49,7 @@ Opened in [atomicassets/atomicmarket-contract v2.0.0](https://github.com/atomica
 | --- | --- |
 | `src/sales.ts` | `visibleSales`, `buyPreview`, fixtures |
 | `src/salesReads.ts` | Unsent `/atomicmarket/v1/sales` filters |
+| `src/delphi.ts` | When median may be `"0"`; unsent delphioracle pairs read |
 | `src/sales.test.ts` | Order, string id, refusals |
 | `src/Demo.tsx` | Filter plus the unsigned action list |
 
