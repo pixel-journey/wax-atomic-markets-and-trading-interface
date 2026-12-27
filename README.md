@@ -3,23 +3,30 @@
 **Trust label:** `educational-reference`  
 **Catalog:** [wax-ecosystem-blueprint-catalog](https://github.com/pixel-journey/wax-ecosystem-blueprint-catalog)
 
-AtomicMarket listings are rows: a sale id, a seller, asset ids, a price string, a state. This repo filters fixture rows and, for one narrow case, writes the three actions a direct WAX buy is documented to use. **Seller side:** unsigned `announcesale` / `cancelsale` — [docs/LISTING.md](docs/LISTING.md). Announce alone is not listed until an AtomicAssets offer exists. **Buyer side:** deposit + `purchasesale` — [docs/BUY-SALE.md](docs/BUY-SALE.md).
+AtomicMarket listings are rows: a sale id, a seller, asset ids, a price string, a state. This repo filters fixture rows and writes the unsigned actions a direct WAX list/buy/cancel is documented to use.
+
+**Seller side:** list bundle `announcesale` + `createoffer` — [docs/LIST-SALE.md](docs/LIST-SALE.md). Cancel — [docs/CANCEL-SALE.md](docs/CANCEL-SALE.md). Announce alone is not listed until the AtomicAssets offer exists.
+
+**Buyer side:** deposit + `purchasesale` — [docs/BUY-SALE.md](docs/BUY-SALE.md).
 
 Unsent list queries are [docs/SALES-READS.md](docs/SALES-READS.md). A sales read with no seller, buyer, collection, or asset id is refused. `state=1` is listed. `state=3` is sold history and is not a buy button. `page` stops at **20**. `limit` stops at **100**. `asset_id` stays a decimal string. Nothing is sent.
 
 `intended_delphi_median` is `"0"` only when listing and settlement symbols match. Cross-symbol needs a real median — [docs/DELPHI.md](docs/DELPHI.md). This lab does not invent one.
 
-Those actions are not broadcast. Sale ids stay strings. `9007199254740993` is larger than a safe JavaScript integer and is still the same text in `purchasesale`.
+Those actions are not broadcast. Sale ids stay strings. `9007199254740993` is larger than a safe JavaScript integer and is still the same text in `purchasesale` / `createoffer`.
 
 ## What the preview will build
 
-Only when the row is `listed`, the buyer is a different Antelope-shaped name, every asset id is a decimal string, and the price matches `digits.8digits WAX`:
+**List** (`buildListSaleActions`) when the price is `digits.8digits WAX` and the seller is not already marked listed for that asset in the host flag:
+
+1. `atomicmarket::announcesale` with exactly one asset id.
+2. `atomicassets::createoffer` to `atomicmarket` with the same sender asset and empty recipient assets.
+
+**Buy** only when the row is `listed`, the buyer is a different Antelope-shaped name, every asset id is a decimal string, and the price matches `digits.8digits WAX`:
 
 1. `atomicmarket::assertsale` pins the sale id, the asset ids, the price text, and `8,WAX`.
 2. `eosio.token::transfer` to `atomicmarket` with memo `deposit` and the same price text.
 3. `atomicmarket::purchasesale` with `intended_delphi_median` `"0"` and the taker marketplace, which may be empty.
-
-`purchasesale` is last. Public client notes say it spends the deposited balance and removes the sale the assertion read. This repo did not submit the triple to a node.
 
 `buildBuySaleActions` is the shorter **deposit + purchasesale** pair when the host already trusts the sale row and supplies the price text.
 
@@ -33,6 +40,7 @@ Only when the row is `listed`, the buyer is a different Antelope-shaped name, ev
 - A sale id or asset id run through `Number`.
 - A sales HTTP query with no seller, buyer, collection, or asset id.
 - Cross-symbol settlement with median `"0"` or a missing median.
+- List when `sellerAlreadyListedThisAsset` is true (host flag).
 
 ## AtomicMarket v2 (2026-08-03)
 
@@ -51,6 +59,7 @@ Opened in [atomicassets/atomicmarket-contract v2.0.0](https://github.com/atomica
 | --- | --- |
 | `src/sales.ts` | `visibleSales`, `buyPreview`, fixtures |
 | `src/listingShape.ts` | Unsigned `announcesale` / `cancelsale` |
+| `src/listSaleTx.ts` | List bundle + market `createoffer` |
 | `src/buySaleTx.ts` | Deposit + `purchasesale` wallet pair |
 | `src/salesReads.ts` | Unsent `/atomicmarket/v1/sales` filters |
 | `src/delphi.ts` | When median may be `"0"`; unsent delphioracle pairs read |
@@ -67,7 +76,7 @@ Opened in [atomicassets/atomicmarket-contract v2.0.0](https://github.com/atomica
 
 **Do** show the price string you will assert, not a reformatted number.
 
-**Do not** render "buy" as success. The first note is "Not broadcast."
+**Do not** render "buy" or "listed" as success. The first note is "Not broadcast."
 
 **Do not** set `intended_delphi_median` to 0 for a sale whose listing symbol and settlement symbol differ. This function refuses that case instead.
 
@@ -79,7 +88,7 @@ The action names are WAX AtomicMarket (`atomicmarket`) as documented by the cont
 
 - [wax-drops-and-pack-opening-experience](https://github.com/pixel-journey/wax-drops-and-pack-opening-experience) — a different Atomic purchase shape
 - [wax-fifo-cost-basis-calculator](https://github.com/pixel-journey/wax-fifo-cost-basis-calculator) — what a filled sale might mean later, still not tax advice
-
+- [wax-atomicassets-v2-action-previews](https://github.com/pixel-journey/wax-atomicassets-v2-action-previews) — pure `createoffer` shape and held checks
 
 ## Queries and unsigned transactions
 
