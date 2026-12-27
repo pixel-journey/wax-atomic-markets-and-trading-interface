@@ -7,7 +7,7 @@ AtomicMarket listings are rows: a sale id, a seller, asset ids, a price string, 
 
 **Seller side:** list bundle `announcesale` + `createoffer` — [docs/LIST-SALE.md](docs/LIST-SALE.md). Cancel — [docs/CANCEL-SALE.md](docs/CANCEL-SALE.md). Announce alone is not listed until the AtomicAssets offer exists.
 
-**Buyer side:** deposit + `purchasesale` — [docs/BUY-SALE.md](docs/BUY-SALE.md).
+**Buyer side:** deposit + `purchasesale` — [docs/BUY-SALE.md](docs/BUY-SALE.md). Full pin: assertsale + deposit + purchase — [docs/ASSERTED-BUY.md](docs/ASSERTED-BUY.md).
 
 Unsent list queries are [docs/SALES-READS.md](docs/SALES-READS.md). A sales read with no seller, buyer, collection, or asset id is refused. `state=1` is listed. `state=3` is sold history and is not a buy button. `page` stops at **20**. `limit` stops at **100**. `asset_id` stays a decimal string. Nothing is sent.
 
@@ -28,7 +28,7 @@ Those actions are not broadcast. Sale ids stay strings. `9007199254740993` is la
 2. `eosio.token::transfer` to `atomicmarket` with memo `deposit` and the same price text.
 3. `atomicmarket::purchasesale` with `intended_delphi_median` `"0"` and the taker marketplace, which may be empty.
 
-`buildBuySaleActions` is the shorter **deposit + purchasesale** pair when the host already trusts the sale row and supplies the price text.
+`buildBuySaleActions` is the shorter **deposit + purchasesale** pair when the host already trusts the sale row and supplies the price text. `planAssertedBuy` is the three-action form with state checks.
 
 ## What it refuses
 
@@ -58,6 +58,7 @@ Opened in [atomicassets/atomicmarket-contract v2.0.0](https://github.com/atomica
 | Piece | Role |
 | --- | --- |
 | `src/sales.ts` | `visibleSales`, `buyPreview`, fixtures |
+| `src/assertedBuy.ts` | Listed-only assertsale + deposit + purchase |
 | `src/listingShape.ts` | Unsigned `announcesale` / `cancelsale` |
 | `src/listSaleTx.ts` | List bundle + market `createoffer` |
 | `src/buySaleTx.ts` | Deposit + `purchasesale` wallet pair |
