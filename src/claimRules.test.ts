@@ -31,19 +31,25 @@ describe("auction claims", () => {
   });
 
   it("erases the row only after the other side has already claimed", () => {
-    expect(previewClaimAuction({ ...open, side: "buyer", claimedBySeller: true }).row).toBe("erase");
-    expect(previewClaimAuction({ ...open, side: "seller", claimedByBuyer: true }).row).toBe("erase");
+    const buyerErase = previewClaimAuction({ ...open, side: "buyer", claimedBySeller: true });
+    expect(buyerErase.ok).toBe(true);
+    if (buyerErase.ok) expect(buyerErase.row).toBe("erase");
+    const sellerErase = previewClaimAuction({ ...open, side: "seller", claimedByBuyer: true });
+    expect(sellerErase.ok).toBe(true);
+    if (sellerErase.ok) expect(sellerErase.row).toBe("erase");
   });
 
   it("refuses an unfinished auction and dissolves an unclaimed bundle", () => {
-    expect(previewClaimAuction({ ...open, side: "buyer", now: 100 }).reason).toBe("The auction is not finished yet");
+    const unfinished = previewClaimAuction({ ...open, side: "buyer", now: 100 });
+    expect(unfinished.ok).toBe(false);
+    if (!unfinished.ok) expect(unfinished.reason).toBe("The auction is not finished yet");
     expect(previewClaimAuction({ ...open, side: "buyer", assetCount: 2 })).toMatchObject({
       effect: "dissolve",
       row: "erase",
       memo: "AtomicMarket Dissolved Legacy Bundle Auction - ID # 7",
     });
-    expect(previewClaimAuction({ ...open, side: "seller", hasBid: false }).reason).toBe(
-      "The auction does not have any bids",
-    );
+    const noBid = previewClaimAuction({ ...open, side: "seller", hasBid: false });
+    expect(noBid.ok).toBe(false);
+    if (!noBid.ok) expect(noBid.reason).toBe("The auction does not have any bids");
   });
 });
