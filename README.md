@@ -9,6 +9,8 @@ AtomicMarket listings are rows: a sale id, a seller, asset ids, a price string, 
 
 **Buyer side:** deposit + `purchasesale` — [docs/BUY-SALE.md](docs/BUY-SALE.md). Full pin: assertsale + deposit + purchase — [docs/ASSERTED-BUY.md](docs/ASSERTED-BUY.md).
 
+**Auctions:** preview rules in `src/auctionRules.ts`; unsigned `announceauct` / `auctionbid` / `cancelauct` in [docs/AUCTION-ACTIONS.md](docs/AUCTION-ACTIONS.md).
+
 Unsent list queries are [docs/SALES-READS.md](docs/SALES-READS.md). A sales read with no seller, buyer, collection, or asset id is refused. `state=1` is listed. `state=3` is sold history and is not a buy button. `page` stops at **20**. `limit` stops at **100**. `asset_id` stays a decimal string. Nothing is sent.
 
 `intended_delphi_median` is `"0"` only when listing and settlement symbols match. Cross-symbol needs a real median — [docs/DELPHI.md](docs/DELPHI.md). This lab does not invent one.
@@ -62,6 +64,8 @@ Opened in [atomicassets/atomicmarket-contract v2.0.0](https://github.com/atomica
 | `src/listingShape.ts` | Unsigned `announcesale` / `cancelsale` |
 | `src/listSaleTx.ts` | List bundle + market `createoffer` |
 | `src/buySaleTx.ts` | Deposit + `purchasesale` wallet pair |
+| `src/auctionRules.ts` | Preview legality for announce / bid / cancel |
+| `src/auctionActions.ts` | Unsigned `announceauct` / `auctionbid` / `cancelauct` |
 | `src/salesReads.ts` | Unsent `/atomicmarket/v1/sales` filters |
 | `src/delphi.ts` | When median may be `"0"`; unsent delphioracle pairs read |
 | `src/sales.test.ts` | Order, string id, refusals |
