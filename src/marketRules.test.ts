@@ -8,25 +8,33 @@ describe("atomicmarket v2.0.0 shape", () => {
       action: "announcesale",
     });
     expect(previewAnnounceSale({ assetCount: 2, priceAmount: 100, sellerAlreadyListedThisAsset: false }).ok).toBe(false);
-    expect(previewAnnounceSale({ assetCount: 1, priceAmount: 100, sellerAlreadyListedThisAsset: true }).reason)
-      .toContain("cancelsale");
-    expect(previewAnnounceSale({ assetCount: 1, priceAmount: 0, sellerAlreadyListedThisAsset: false }).reason)
-      .toBe("The sale price must be greater than zero");
+    const duplicate = previewAnnounceSale({ assetCount: 1, priceAmount: 100, sellerAlreadyListedThisAsset: true });
+    expect(duplicate.ok).toBe(false);
+    if (!duplicate.ok) expect(duplicate.reason).toContain("cancelsale");
+    const zeroPrice = previewAnnounceSale({ assetCount: 1, priceAmount: 0, sellerAlreadyListedThisAsset: false });
+    expect(zeroPrice.ok).toBe(false);
+    if (!zeroPrice.ok) expect(zeroPrice.reason).toBe("The sale price must be greater than zero");
   });
 
   it("builds one buy offer and refuses a self-offer, a bundle, and a long memo", () => {
     expect(previewCreateBuyOffer({
       buyer: "alice", recipient: "bob", assetCount: 1, priceAmount: 5, memo: "x",
     })).toEqual({ ok: true, action: "createbuyo" });
-    expect(previewCreateBuyOffer({
+    const selfOffer = previewCreateBuyOffer({
       buyer: "alice", recipient: "alice", assetCount: 1, priceAmount: 5, memo: "",
-    }).reason).toBe("buyer and recipient can't be the same account");
-    expect(previewCreateBuyOffer({
+    });
+    expect(selfOffer.ok).toBe(false);
+    if (!selfOffer.ok) expect(selfOffer.reason).toBe("buyer and recipient can't be the same account");
+    const bundle = previewCreateBuyOffer({
       buyer: "alice", recipient: "bob", assetCount: 2, priceAmount: 5, memo: "",
-    }).reason).toContain("one buyoffer per asset");
-    expect(previewCreateBuyOffer({
+    });
+    expect(bundle.ok).toBe(false);
+    if (!bundle.ok) expect(bundle.reason).toContain("one buyoffer per asset");
+    const longMemo = previewCreateBuyOffer({
       buyer: "alice", recipient: "bob", assetCount: 1, priceAmount: 5, memo: "x".repeat(257),
-    }).reason).toBe("A buyoffer memo can only be 256 characters max");
+    });
+    expect(longMemo.ok).toBe(false);
+    if (!longMemo.ok) expect(longMemo.reason).toBe("A buyoffer memo can only be 256 characters max");
   });
 
   it("buys an open sale and refuses a missing row, a self-buy, and a sale with no offer", () => {
@@ -34,11 +42,14 @@ describe("atomicmarket v2.0.0 shape", () => {
       ok: true,
       action: "purchasesale",
     });
-    expect(previewPurchaseSale({ saleExists: false, buyer: "bob", seller: "alice", offerOpen: true }).reason)
-      .toBe("No sale with this sale_id exists");
-    expect(previewPurchaseSale({ saleExists: true, buyer: "alice", seller: "alice", offerOpen: true }).reason)
-      .toBe("You can't purchase your own sale");
-    expect(previewPurchaseSale({ saleExists: true, buyer: "bob", seller: "alice", offerOpen: false }).reason)
-      .toContain("not active yet");
+    const missing = previewPurchaseSale({ saleExists: false, buyer: "bob", seller: "alice", offerOpen: true });
+    expect(missing.ok).toBe(false);
+    if (!missing.ok) expect(missing.reason).toBe("No sale with this sale_id exists");
+    const selfBuy = previewPurchaseSale({ saleExists: true, buyer: "alice", seller: "alice", offerOpen: true });
+    expect(selfBuy.ok).toBe(false);
+    if (!selfBuy.ok) expect(selfBuy.reason).toBe("You can't purchase your own sale");
+    const inactive = previewPurchaseSale({ saleExists: true, buyer: "bob", seller: "alice", offerOpen: false });
+    expect(inactive.ok).toBe(false);
+    if (!inactive.ok) expect(inactive.reason).toContain("not active yet");
   });
 });
